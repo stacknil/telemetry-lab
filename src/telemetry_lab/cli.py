@@ -29,7 +29,11 @@ from .manifest import (
 )
 from .preprocess import normalize_events
 from .rules import apply_rules
-from .schema import DEFAULT_TIMESTAMP_COLUMN, REQUIRED_EVENT_COLUMNS
+from .schema import (
+    DEFAULT_TIMESTAMP_COLUMN,
+    REQUIRED_EVENT_COLUMNS,
+    resolve_event_count_columns,
+)
 from .visualize import plot_outputs
 from .windowing import build_windows
 
@@ -467,6 +471,12 @@ def _validate_run_config(config: Mapping[str, Any]) -> dict[str, Any]:
     )
 
     rules_config = _validate_rules_config(config.get("rules"))
+    counted = _optional_string_sequence(
+        feature_config.get("count_event_types"), "features.count_event_types"
+    )
+    rare = rules_config.get("rare_event_repeat", {}).get("event_types", [])
+    # Check feature writers and rule readers together, before loading any events.
+    resolve_event_count_columns([*(counted or ()), *rare])
 
     return {
         "input_path": _path_config_value(config.get("input_path"), "input_path"),
@@ -491,10 +501,7 @@ def _validate_run_config(config: Mapping[str, Any]) -> dict[str, Any]:
             ),
         },
         "features": {
-            "count_event_types": _optional_string_sequence(
-                feature_config.get("count_event_types"),
-                "features.count_event_types",
-            ),
+            "count_event_types": counted,
             "error_statuses": _optional_string_sequence(
                 feature_config.get("error_statuses"),
                 "features.error_statuses",
