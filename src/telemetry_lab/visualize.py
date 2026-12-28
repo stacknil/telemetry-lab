@@ -11,34 +11,39 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+def plot_output_paths(directory: Path) -> tuple[Path, Path, Path]:
+    return (
+        directory / "event_count_timeline.png",
+        directory / "error_rate_timeline.png",
+        directory / "alerts_timeline.png",
+    )
+
+
 def plot_outputs(
     features: pd.DataFrame,
     alerts: pd.DataFrame,
     output_dir: str | Path,
 ) -> list[Path]:
-    target_dir = ensure_output_directory(output_dir)
+    counts, errors, timeline = plot_output_paths(ensure_output_directory(output_dir))
 
     plt.style.use("seaborn-v0_8-whitegrid")
     paths = [
         _plot_metric(
             features,
-            target_dir / "event_count_timeline.png",
+            counts,
             metric="event_count",
             title="Event Count Over Time",
             ylabel="Event count",
         ),
         _plot_metric(
             features,
-            target_dir / "error_rate_timeline.png",
+            errors,
             metric="error_rate",
             title="Error Rate Over Time",
             ylabel="Error rate",
             alerts=alerts,
         ),
-        _plot_alert_timeline(
-            alerts,
-            target_dir / "alerts_timeline.png",
-        ),
+        _plot_alert_timeline(alerts, timeline),
     ]
     return paths
 

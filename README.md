@@ -137,6 +137,12 @@ The `run --config configs/default.yaml` command reads `data/raw/sample_events.js
 - `data/processed/error_rate_timeline.png`
 - `data/processed/alerts_timeline.png`
 
+Keep the source events and config separate from the generated files. The
+window and plot commands check all their destinations before writing. They
+reject paths that refer to an input or another output, including through
+hard links or symlinks. Rerunning with distinct regular files still replaces
+earlier results. Use a local directory whose contents stay stable during the run.
+
 With the bundled default sample, the current repo state produces:
 
 - `41` normalized events

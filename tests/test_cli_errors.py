@@ -353,3 +353,84 @@ def test_main_reports_directory_plot_artifact_without_traceback(tmp_path, capsys
     assert "Output file path is a directory" in stderr
     assert "event_count_timeline.png" in stderr
     assert "Traceback" not in stderr
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "features.csv",
+        "alerts.csv",
+        "summary.json",
+        "run_manifest.json",
+        "late_plot",
+        "config_link",
+        "shared_output",
+        "dangling",
+    ],
+)
+def test_window_rejects_conflicting_artifacts_before_any_write(
+    tmp_path, capsys, case
+) -> None:
+    events = tmp_path / (case if case.endswith(".csv") else "events.csv")
+    events.write_text(
+        "timestamp,event_type,source,target,status,severity\n"
+        "2026-03-10T10:00:01Z,login_success,user_a,service,ok,low\n",
+        encoding="utf-8",
+    )
+    config = tmp_path / (case if case.endswith(".json") else "config.yaml")
+    config.write_text(
+        yaml.safe_dump({"input_path": events.name, "output_dir": "."}),
+        encoding="utf-8",
+    )
+    if case == "late_plot":
+        (tmp_path / "alerts_timeline.png").hardlink_to(events)
+    if case == "shared_output":
+        first = tmp_path / "features.csv"
+        first.write_text("previous result\n", encoding="utf-8")
+        (tmp_path / "alerts.csv").hardlink_to(first)
+    if case in {"config_link", "dangling"}:
+        target = config.name if case == "config_link" else "features.csv"
+        try:
+            (tmp_path / "summary.json").symlink_to(target)
+        except NotImplementedError:
+            pytest.skip("symlinks unavailable")
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                pytest.skip("no Windows symlink privilege")
+            raise
+
+    def snapshot():
+        return {
+            path.name: path.readlink() if path.is_symlink() else path.read_bytes()
+            for path in tmp_path.iterdir()
+        }
+
+    before = snapshot()
+    with pytest.raises(SystemExit) as exc:
+        main(["run", "window", "--config", str(config)])
+
+    assert exc.value.code == 1
+    assert "Output conflict" in capsys.readouterr().err
+    assert snapshot() == before
+
+
+def test_plot_protects_implicit_alerts_before_writing_first_chart(tmp_path, capsys) -> None:
+    features = tmp_path / "features.csv"
+    features.write_text(
+        "window_start,window_end,event_count,error_rate\n"
+        "2026-03-10T10:00:00Z,2026-03-10T10:01:00Z,1,0.0\n",
+        encoding="utf-8",
+    )
+    alerts = tmp_path / "alerts.csv"
+    alerts.write_text(
+        "alert_time,window_start,window_end,rule_name,severity\n", encoding="utf-8"
+    )
+    (tmp_path / "alerts_timeline.png").hardlink_to(alerts)
+    before = alerts.read_bytes()
+    with pytest.raises(SystemExit) as exc:
+        main(["plot", "--features", str(features), "--output-dir", str(tmp_path)])
+
+    assert exc.value.code == 1
+    assert "Output conflict" in capsys.readouterr().err
+    assert alerts.read_bytes() == before
+    assert not (tmp_path / "event_count_timeline.png").exists()

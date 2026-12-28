@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -287,6 +289,28 @@ def write_json(payload: dict[str, Any], path: str | Path) -> Path:
         newline="\n",
     )
     return output_path
+
+
+def check_output_paths(*, inputs: tuple[Path, ...], outputs: tuple[Path, ...]) -> None:
+    """Check a fixed output set in a local directory before the first write."""
+    seen = [path.stat() for path in inputs]
+    for path in outputs:
+        try:
+            info = path.stat()
+        except FileNotFoundError:
+            if path.is_symlink():
+                raise ValueError(f"Output conflict: {path.name} is a dangling link") from None
+            continue
+
+        if stat.S_ISDIR(info.st_mode):
+            raise ValueError(f"Output file path is a directory: {path}")
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"Output conflict: {path.name} is not a regular file")
+        if any(os.path.samestat(info, previous) for previous in seen):
+            raise ValueError(
+                f"Output conflict: {path.name} refers to an input or another output"
+            )
+        seen.append(info)
 
 
 def ensure_output_directory(path: str | Path) -> Path:
