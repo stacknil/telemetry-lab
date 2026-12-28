@@ -5,18 +5,10 @@ from pathlib import Path
 import matplotlib
 import pandas as pd
 
-from .io import ensure_output_directory, ensure_output_file_path
+from .io import ensure_output_directory, ensure_output_file_path, plot_output_paths
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-
-def plot_output_paths(directory: Path) -> tuple[Path, Path, Path]:
-    return (
-        directory / "event_count_timeline.png",
-        directory / "error_rate_timeline.png",
-        directory / "alerts_timeline.png",
-    )
 
 
 def plot_outputs(

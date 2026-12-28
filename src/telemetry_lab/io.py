@@ -291,6 +291,14 @@ def write_json(payload: dict[str, Any], path: str | Path) -> Path:
     return output_path
 
 
+def plot_output_paths(directory: Path) -> tuple[Path, Path, Path]:
+    return (
+        directory / "event_count_timeline.png",
+        directory / "error_rate_timeline.png",
+        directory / "alerts_timeline.png",
+    )
+
+
 def check_output_paths(*, inputs: tuple[Path, ...], outputs: tuple[Path, ...]) -> None:
     """Check a fixed output set in a local directory before the first write."""
     seen = [path.stat() for path in inputs]

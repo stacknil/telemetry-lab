@@ -17,6 +17,7 @@ from .io import (
     load_config,
     load_events,
     load_feature_table,
+    plot_output_paths,
     resolve_config_path,
     write_json,
     write_table,
@@ -32,7 +33,7 @@ from .manifest import (
 from .preprocess import normalize_events
 from .rules import apply_rules
 from .schema import DEFAULT_TIMESTAMP_COLUMN, REQUIRED_EVENT_COLUMNS
-from .visualize import plot_output_paths, plot_outputs
+from .visualize import plot_outputs
 from .windowing import build_windows
 
 RUN_RULE_SECTION_NAMES = (
