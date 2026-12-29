@@ -10,11 +10,14 @@ from typing import Any
 
 from .features import compute_window_features
 from .io import (
+    check_output_paths,
+    ensure_output_directory,
     format_timestamp,
     load_alert_table,
     load_config,
     load_events,
     load_feature_table,
+    plot_output_paths,
     resolve_config_path,
     write_json,
     write_table,
@@ -246,11 +249,21 @@ def run_window_demo_command(args: argparse.Namespace) -> None:
     alerts = apply_rules(features, rules_config)
     cooldown_seconds = rules_config["cooldown_seconds"]
 
-    feature_path = write_table(features, output_dir / "features.csv")
-    alert_path = write_table(alerts, output_dir / "alerts.csv")
-    plot_paths = plot_outputs(features, alerts, output_dir)
+    feature_path = output_dir / "features.csv"
+    alert_path = output_dir / "alerts.csv"
     summary_path = output_dir / "summary.json"
     manifest_path = output_dir / "run_manifest.json"
+    ensure_output_directory(output_dir)
+    check_output_paths(
+        inputs=(input_path, config_path),
+        outputs=(
+            feature_path,
+            alert_path,
+            summary_path,
+            manifest_path,
+            *plot_output_paths(output_dir),
+        ),
+    )
     manifest_repository_root = (
         config_path.parent.parent
         if config_path.parent.name == "configs"
@@ -279,6 +292,9 @@ def run_window_demo_command(args: argparse.Namespace) -> None:
             "telemetry_summary": "telemetry-summary/v1",
         },
     )
+    write_table(features, feature_path)
+    write_table(alerts, alert_path)
+    plot_paths = plot_outputs(features, alerts, output_dir)
     summary = _build_run_summary(
         input_path=input_path,
         output_dir=output_dir,
@@ -350,13 +366,16 @@ def summarize_command(args: argparse.Namespace) -> None:
 
 
 def plot_command(args: argparse.Namespace) -> None:
-    features = load_feature_table(args.features)
-    alerts = (
-        load_alert_table(args.alerts)
-        if args.alerts
-        else load_alert_table(Path(args.features).with_name("alerts.csv"))
+    feature_path = Path(args.features)
+    alert_path = Path(args.alerts) if args.alerts else feature_path.with_name("alerts.csv")
+    features = load_feature_table(feature_path)
+    alerts = load_alert_table(alert_path)
+    output_dir = ensure_output_directory(args.output_dir)
+    check_output_paths(
+        inputs=(feature_path, alert_path),
+        outputs=plot_output_paths(output_dir),
     )
-    plot_paths = plot_outputs(features, alerts, args.output_dir)
+    plot_paths = plot_outputs(features, alerts, output_dir)
     print(f"[OK] Saved plots to {_display_path(Path(args.output_dir).resolve())}")
     for plot_path in plot_paths:
         print(f"     - {plot_path.name}")

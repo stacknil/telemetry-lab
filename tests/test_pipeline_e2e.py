@@ -98,6 +98,14 @@ def test_default_pipeline_reproduces_sample_outputs(tmp_path, capsys) -> None:
     assert "[OK] Loaded 41 events" in stdout
     assert "[OK] Triggered 12 alerts" in stdout
 
+    # A previous run's regular outputs are valid destinations.
+    (generated_output_dir / "alerts.csv").write_text("old results\n", encoding="utf-8")
+    run_command(Namespace(config=str(temp_config_path)))
+    pd.testing.assert_frame_equal(
+        load_alert_table(generated_output_dir / "alerts.csv"), expected_alerts
+    )
+    assert _load_manifest(generated_output_dir / "run_manifest.json") == generated_manifest
+
 
 def test_richer_sample_pipeline_reproduces_sample_outputs(tmp_path, capsys) -> None:
     repo_root = Path(__file__).resolve().parents[1]

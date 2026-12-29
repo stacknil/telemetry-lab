@@ -5,7 +5,7 @@ from pathlib import Path
 import matplotlib
 import pandas as pd
 
-from .io import ensure_output_directory, ensure_output_file_path
+from .io import ensure_output_directory, ensure_output_file_path, plot_output_paths
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -16,29 +16,26 @@ def plot_outputs(
     alerts: pd.DataFrame,
     output_dir: str | Path,
 ) -> list[Path]:
-    target_dir = ensure_output_directory(output_dir)
+    counts, errors, timeline = plot_output_paths(ensure_output_directory(output_dir))
 
     plt.style.use("seaborn-v0_8-whitegrid")
     paths = [
         _plot_metric(
             features,
-            target_dir / "event_count_timeline.png",
+            counts,
             metric="event_count",
             title="Event Count Over Time",
             ylabel="Event count",
         ),
         _plot_metric(
             features,
-            target_dir / "error_rate_timeline.png",
+            errors,
             metric="error_rate",
             title="Error Rate Over Time",
             ylabel="Error rate",
             alerts=alerts,
         ),
-        _plot_alert_timeline(
-            alerts,
-            target_dir / "alerts_timeline.png",
-        ),
+        _plot_alert_timeline(alerts, timeline),
     ]
     return paths
 
