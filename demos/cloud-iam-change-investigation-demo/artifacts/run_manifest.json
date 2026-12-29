@@ -1,5 +1,5 @@
 {
-  "tool_version": "1.2.0",
+  "tool_version": "1.3.0",
   "demo_id": "cloud-iam",
   "input_digest": "sha256:96c39405358a7ecd940e84742df41dc5636e829824a21103657e0aa4123cab66",
   "config_digest": "sha256:820e9a4beca0aeaf92485b5fd7177b1e3c7f6bd7cbe469cb0afc39e2ac51cce7",

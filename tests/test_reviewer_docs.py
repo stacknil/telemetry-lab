@@ -200,7 +200,7 @@ def test_package_metadata_uses_detection_lab_framing() -> None:
         "reviewer-verifiable telemetry and detection demos."
     )
     assert pyproject["project"]["name"] == "telemetry-lab"
-    assert pyproject["project"]["version"] == "1.2.0"
+    assert pyproject["project"]["version"] == "1.3.0"
     assert pyproject["project"]["scripts"]["telemetry-lab"] == "telemetry_lab.cli:main"
     assert (
         pyproject["project"]["scripts"]["telemetry-window-demo"]

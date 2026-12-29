@@ -71,7 +71,7 @@ def test_default_pipeline_reproduces_sample_outputs(tmp_path, capsys) -> None:
         "error_rate_timeline.png",
         "alerts_timeline.png",
     }
-    assert generated_manifest["tool_version"] == "1.2.0"
+    assert generated_manifest["tool_version"] == "1.3.0"
     assert generated_manifest["demo_id"] == "window"
     assert generated_manifest["execution_mode"] == "synthetic-local"
     assert generated_manifest["input_digest"].startswith("sha256:")

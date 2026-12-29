@@ -1,5 +1,5 @@
 {
-  "tool_version": "1.2.0",
+  "tool_version": "1.3.0",
   "demo_id": "config-change",
   "input_digest": "sha256:c7ee82071fa0ae47742c3241b20dd97e811df618757d008b99624b1afb686229",
   "config_digest": "sha256:c0db824d16bd1e23cb413e9d56ad6e1effa6168aea6c9ef3f8976118ff5a1d6e",
