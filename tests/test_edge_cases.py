@@ -399,3 +399,29 @@ def test_window_counts_preserve_exact_event_type_and_aggregate_values() -> None:
         apply_rules(features, {"rare_event_repeat": {"event_types": ["batch-ok"]}})
     alerts = apply_rules(features, {"rare_event_repeat": {"event_types": ["batch.ok"]}})
     assert "rare_event_repeat_batch.ok" in set(alerts["rule_name"])
+
+
+def test_empty_windows_count_no_events_and_break_the_error_streak() -> None:
+    events = pd.DataFrame(
+        [
+            _event("2026-03-10T10:00:01Z", event_type="login_fail", status="fail"),
+            _event("2026-03-10T10:00:31Z", event_type="login_fail", status="fail"),
+        ]
+    )
+    normalized = normalize_events(events)
+    windows = build_windows(
+        normalized,
+        timestamp_col="timestamp",
+        window_size_seconds=10,
+        step_size_seconds=10,
+    )
+    features = compute_window_features(
+        normalized, windows, count_event_types=["login_fail", "login_success"]
+    )
+    assert features["event_count"].tolist() == [1, 0, 0, 1]
+    assert features["login_fail_count"].tolist() == [1, 0, 0, 1]
+    assert features["login_success_count"].tolist() == [0, 0, 0, 0]
+    assert features["error_rate"].tolist() == [1.0, 0.0, 0.0, 1.0]
+    alerts = apply_rules(features, {"persistent_high_error": {"consecutive_windows": 2}})
+    assert "high_error_rate" in alerts["rule_name"].values
+    assert "persistent_high_error" not in alerts["rule_name"].values

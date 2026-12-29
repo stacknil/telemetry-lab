@@ -18,7 +18,7 @@ def compute_window_features(
 
     for window in windows:
         window_events = events.iloc[window.start_index : window.end_index]
-        event_count = int(len(window_events))
+        event_count = len(window_events)
         error_count = int(window_events["is_error"].sum()) if event_count else 0
         high_severity_count = (
             int(window_events["is_high_severity"].sum()) if event_count else 0
@@ -39,8 +39,10 @@ def compute_window_features(
             "high_severity_count": high_severity_count,
         }
 
-        for event_type, column in count_columns.items():
-            row[column] = int((window_events["event_type"] == event_type).sum())
+        if count_columns:
+            event_types = window_events["event_type"]
+            for event_type, column in count_columns.items():
+                row[column] = int((event_types == event_type).sum()) if event_count else 0
 
         rows.append(row)
 
