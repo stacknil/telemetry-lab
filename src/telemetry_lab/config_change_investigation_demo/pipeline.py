@@ -237,7 +237,7 @@ def normalize_config_changes(raw_events: Sequence[Mapping[str, Any]]) -> list[di
 
     return sorted(
         normalized,
-        key=lambda event: (format_timestamp(event["timestamp"]), event["change_id"]),
+        key=lambda event: (event["timestamp"], event["change_id"]),
     )
 
 
@@ -271,7 +271,7 @@ def normalize_policy_denials(raw_events: Sequence[Mapping[str, Any]]) -> list[di
 
     return sorted(
         normalized,
-        key=lambda event: (format_timestamp(event["timestamp"]), event["denial_id"]),
+        key=lambda event: (event["timestamp"], event["denial_id"]),
     )
 
 
@@ -303,7 +303,7 @@ def normalize_follow_on_events(raw_events: Sequence[Mapping[str, Any]]) -> list[
 
     return sorted(
         normalized,
-        key=lambda event: (format_timestamp(event["timestamp"]), event["event_id"]),
+        key=lambda event: (event["timestamp"], event["event_id"]),
     )
 
 
@@ -332,7 +332,7 @@ def evaluate_risky_config_changes(
             )
     hits.sort(
         key=lambda hit: (
-            format_timestamp(hit["change_event"]["timestamp"]),
+            parse_utc_timestamp(hit["change_event"]["timestamp"]),
             str(hit["rule_id"]),
             str(hit["change_event"]["change_id"]),
         )

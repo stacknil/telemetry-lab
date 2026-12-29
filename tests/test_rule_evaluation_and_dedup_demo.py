@@ -64,6 +64,22 @@ def _make_property_hit(hit_id: str, offset_seconds: int) -> dict[str, str]:
     }
 
 
+def test_fractional_hit_cannot_shift_the_cooldown_anchor() -> None:
+    hits = normalize_rule_hits(
+        [
+            _make_hit("half", "2026-03-18T10:01:00.500Z"),
+            _make_hit("boundary", "2026-03-18T10:04:00Z"),
+            _make_hit("whole", "2026-03-18T11:01:00+01:00"),
+        ]
+    )
+    (group,) = group_rule_hits_by_cooldown_key(hits)
+    assert group["hit_ids"] == ["whole", "half", "boundary"]
+    retained, reasons = deduplicate_rule_hits(hits, cooldown_seconds=180)
+    assert [hit["hit_id"] for hit in retained] == ["whole", "boundary"]
+    assert reasons[1]["suppressed_by_hit_id"] == "whole"
+    assert reasons[2]["seconds_since_last_retained"] == 180
+
+
 def test_group_rule_hits_by_rule_and_resolved_scope() -> None:
     grouped = group_rule_hits_by_cooldown_key(_load_demo_hits())
     counts = {group["cooldown_key"]: group["raw_hit_count"] for group in grouped}
