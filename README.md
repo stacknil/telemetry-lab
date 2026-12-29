@@ -4,9 +4,9 @@
 
 A local, file-based detection workflow lab for reviewer-verifiable telemetry and detection demos.
 
-Current focus: v1.2 Architecture Cohesion for the five-demo matrix. v1.2 resolves package identity, unifies the CLI, and adds run manifests without adding another demo.
+Compare outputs from five local demos, trace changes to individual input files and check whether a report still matches its schema.
 
-Latest tagged release: [v1.2 — architecture cohesion release](https://github.com/stacknil/telemetry-lab/releases/tag/v1.2).
+Latest tagged release: [v1.3.0](https://github.com/stacknil/telemetry-lab/releases/tag/v1.3.0). [Reproduce the comparison with v1.2](docs/release-v1.3.0.md).
 
 ## Reproduce the process evidence integration
 
@@ -26,7 +26,7 @@ Latest tagged release: [v1.2 — architecture cohesion release](https://github.c
 - [`docs/case-study-v1-contract-freeze.md`](docs/case-study-v1-contract-freeze.md): what v1.0 freezes and why the repository is not a SIEM
 - [`docs/v0.6-to-v1-artifact-diff.md`](docs/v0.6-to-v1-artifact-diff.md): fourth-to-fifth-demo artifact contract and compatibility diff
 - [`docs/evidence-pipeline-contract.md`](docs/evidence-pipeline-contract.md): JSON/JSONL schema contracts for reviewer-facing evidence artifacts
-- [`docs/schema-compatibility-matrix.md`](docs/schema-compatibility-matrix.md): schema versions, artifact paths, and v1.1-to-v1.2 compatibility notes
+- [`docs/schema-compatibility-matrix.md`](docs/schema-compatibility-matrix.md): schema versions, artifact paths, and v1 and v2 manifest compatibility
 - [`docs/reviewer-artifact-diff.md`](docs/reviewer-artifact-diff.md): release artifact diff contract for reviewer-facing outputs
 - [`docs/vocabulary.md`](docs/vocabulary.md): cross-demo vocabulary for events, hits, signals, bounded correlation, findings, summaries, reports, and audit traces
 - [`docs/README.md`](docs/README.md): current route, supporting docs, and historical release evidence
@@ -51,7 +51,7 @@ Latest tagged release: [v1.2 — architecture cohesion release](https://github.c
 
 `telemetry-lab` is a small portfolio repository for constrained detection workflows. It is not a SIEM, dashboard, or monitoring platform; it is organized as five local, file-based demos that are reproducible from committed sample data and intentionally scoped for public review rather than production use.
 
-The installable project identity is `telemetry-lab==1.2.0`, with the primary import package `telemetry_lab` and console script `telemetry-lab`. The older `telemetry_window_demo` module path and `telemetry-window-demo` console script remain as compatibility entrypoints.
+The installable project identity is `telemetry-lab==1.3.0`, with the primary import package `telemetry_lab` and console script `telemetry-lab`. The older `telemetry_window_demo` module path and `telemetry-window-demo` console script remain as compatibility entrypoints.
 
 ### telemetry-window-demo
 

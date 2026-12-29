@@ -27,6 +27,7 @@ Recently added:
 - [`docs/operator-reproduction.md`](operator-reproduction.md) records the shortest clone-to-five-demo-verification path.
 - [`docs/release-v1.1.md`](release-v1.1.md) records the operator reproduction and issue triage release.
 - [`docs/release-v1.2.md`](release-v1.2.md) records the architecture cohesion release.
+- [`docs/release-v1.3.0.md`](release-v1.3.0.md) shows how to compare the v1.2 and v1.3.0 outputs.
 - [`docs/schema-compatibility-matrix.md`](schema-compatibility-matrix.md) records schema versions, artifact paths, and compatibility labels.
 - `scripts/check_release_contract.py` wraps artifact regeneration, schema validation, and the full test suite.
 

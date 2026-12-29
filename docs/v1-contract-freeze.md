@@ -9,9 +9,9 @@ stable contract surface.
 ## Release Status
 
 `v1.0` remains the reviewer-contract baseline for the five-demo matrix. The
-latest tagged release is `v1.2`, which builds on v1.1 with package identity,
-unified CLI, run-manifest provenance, and configuration-digest alignment while
-preserving the demo and artifact matrix. The baseline includes the synthetic
+latest tagged release is `v1.3.0`. It adds per-file digests and an artifact
+comparison command. The [upgrade notes](release-v1.3.0.md) explain how
+to validate both manifest versions. The baseline includes the synthetic
 CloudTrail-like IAM investigation demo, schema coverage for reviewer-facing
 JSON and JSONL artifacts, and the artifact regeneration gate.
 

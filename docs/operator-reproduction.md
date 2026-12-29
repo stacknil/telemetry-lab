@@ -7,6 +7,8 @@ production telemetry source.
 
 ## Install
 
+For the [v1.3.0 release](https://github.com/stacknil/telemetry-lab/releases/tag/v1.3.0), use `git clone --branch v1.3.0` with the URL below. The full test suite runs `git check-attr` to verify line endings. GitHub source archives omit the Git metadata this check needs.
+
 ```bash
 git clone https://github.com/stacknil/telemetry-lab.git
 cd telemetry-lab

@@ -148,7 +148,12 @@ def test_readme_links_reviewer_path_and_uses_lab_framing() -> None:
     assert "[`docs/v1-contract-freeze.md`](docs/v1-contract-freeze.md)" in readme
     assert "[`docs/v1-readiness-gate.md`](docs/v1-readiness-gate.md)" in readme
     assert "[`docs/architecture.md`](docs/architecture.md)" in readme
-    assert "Latest tagged release: [v1.2" in readme
+    assert (
+        "Latest tagged release: [v1.3.0]"
+        "(https://github.com/stacknil/telemetry-lab/releases/tag/v1.3.0)"
+    ) in readme
+    assert "`telemetry-lab==1.3.0`" in readme
+    assert "(docs/release-v1.3.0.md)" in readme
     assert "portfolio prototype" not in normalized
     assert "mvp only" not in normalized
 
@@ -173,6 +178,7 @@ def test_docs_index_separates_current_route_from_history() -> None:
         "release-v1.0.md",
         "release-v1.1.md",
         "release-v1.2.md",
+        "release-v1.3.0.md",
         "v0.6-to-v1-artifact-diff.md",
         "evidence-pipeline-contract.md",
         "schema-compatibility-matrix.md",
@@ -221,6 +227,7 @@ def test_top_level_reviewer_pack_covers_matrix_and_artifact_contract() -> None:
     assert "[`docs/v1-readiness-gate.md`](v1-readiness-gate.md)" in reviewer_pack
     assert "[`docs/release-v1.0.md`](release-v1.0.md)" in reviewer_pack
     assert "[`docs/release-v1.2.md`](release-v1.2.md)" in reviewer_pack
+    assert "[`docs/release-v1.3.0.md`](release-v1.3.0.md)" in reviewer_pack
     assert "[`docs/v0.6-to-v1-artifact-diff.md`](v0.6-to-v1-artifact-diff.md)" in reviewer_pack
     assert "[`docs/reviewer-artifact-diff.md`](reviewer-artifact-diff.md)" in reviewer_pack
     assert "[`docs/vocabulary.md`](vocabulary.md)" in reviewer_pack
@@ -380,7 +387,7 @@ def test_v1_contract_freeze_documents_release_drift_and_gate() -> None:
 
     assert "# v1.0 Five-Demo Contract Freeze" in freeze_doc
     assert "## Release Status" in freeze_doc
-    assert "latest tagged release is `v1.2`" in freeze_doc
+    assert "latest tagged release is `v1.3.0`" in freeze_doc
     assert "`v0.6.0` remains the fourth-demo compatibility baseline" in freeze_doc
     assert "No new demo should be added for v1.0" in freeze_doc
     assert "python scripts/regenerate_artifacts.py --check" in freeze_doc

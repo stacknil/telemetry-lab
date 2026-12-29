@@ -120,6 +120,7 @@ Use the same Python interpreter for install, tests, and demo commands.
 - [`docs/v1-readiness-gate.md`](v1-readiness-gate.md): v1.0 readiness gate for fixed inputs, fixed outputs, schema validation, artifact regeneration, and test pass
 - [`docs/release-v1.0.md`](release-v1.0.md): v1.0 reviewer-contract release notes and explicit non-SIEM boundary
 - [`docs/release-v1.2.md`](release-v1.2.md): v1.2 architecture cohesion release notes
+- [`docs/release-v1.3.0.md`](release-v1.3.0.md) shows how to compare the v1.2 and v1.3.0 outputs.
 - [`docs/v0.6-to-v1-artifact-diff.md`](v0.6-to-v1-artifact-diff.md): fourth-to-fifth-demo artifact contract and compatibility diff
 - [`docs/evidence-pipeline-contract.md`](evidence-pipeline-contract.md): JSON/JSONL schema contracts for five-demo evidence artifacts
 - [`docs/schema-compatibility-matrix.md`](schema-compatibility-matrix.md): schema versions and compatibility notes for reviewer artifacts
