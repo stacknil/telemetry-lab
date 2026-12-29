@@ -49,6 +49,31 @@ def _copy_demo_root(tmp_path: Path) -> Path:
     return target_root
 
 
+def test_fractional_changes_and_attached_evidence_follow_event_time() -> None:
+    _, config, changes, denials, follow_on = _load_demo_inputs()
+
+    def pair(record, field):
+        return [
+            {**record, field: "late", "timestamp": "2026-03-20T09:15:00.125Z"},
+            {**record, field: "early", "timestamp": "2026-03-20T09:15:00Z"},
+        ]
+
+    ordered = normalize_config_changes(pair(changes[0], "change_id"))
+    assert [c["change_id"] for c in ordered] == ["early", "late"]
+    hits = evaluate_risky_config_changes(ordered, config["rules"])
+    results = build_investigations(
+        hits,
+        normalize_policy_denials(pair(denials[0], "denial_id")),
+        normalize_follow_on_events(pair(follow_on[0], "event_id")),
+        correlation_minutes=5,
+    )
+    first, second = results
+    assert first["triggering_change"]["change_id"] == "early"
+    assert [d["denial_id"] for d in first["attached_policy_denials"]] == ["early", "late"]
+    assert [e["event_id"] for e in first["attached_follow_on_events"]] == ["early", "late"]
+    assert second["evidence_counts"] == {"policy_denials": 1, "follow_on_events": 1}
+
+
 def test_normalize_config_changes_is_sorted_and_complete() -> None:
     _, _, config_changes, _, _ = _load_demo_inputs()
 

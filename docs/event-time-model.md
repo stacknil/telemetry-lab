@@ -18,6 +18,7 @@ This model is informed by the OpenTelemetry Logs Data Model distinction between 
 ## Rules
 
 - Prefer `event_time` for ordering, windowing, cooldown reasoning, and evidence correlation.
+- Compare UTC instants before rendering timestamps. Within the same second, `10:00:00Z` precedes `10:00:00.500Z` even though the formatted strings sort in the opposite order.
 - Treat the current `timestamp` input column as `event_time` unless a config names another column through `time.timestamp_col`.
 - Preserve `observed_time` when a source provides it, but keep it separate from event ordering.
 - If a downstream export format only supports one timestamp, use `event_time` when present; fall back to `observed_time` only when the source event time is unavailable.

@@ -46,6 +46,27 @@ def _copy_demo_root(tmp_path: Path) -> Path:
     return target_root
 
 
+def test_fractional_login_does_not_extend_the_burst_window() -> None:
+    _, config, raw, _, _ = _demo_inputs()
+    logins = [
+        {**raw[1], "eventTime": "2026-04-07T10:00:00.500Z"},
+        raw[0],
+        {**raw[2], "eventTime": "2026-04-07T10:05:00.001Z"},
+    ]
+    events = normalize_cloudtrail_events(logins)
+    assert evaluate_cloud_iam_signals(events, config) == []
+
+    logins[2]["eventTime"] = "2026-04-07T10:05:00Z"
+    key = {**raw[4], "eventTime": "2026-04-07T10:05:00.250Z"}
+    events = normalize_cloudtrail_events([key, *logins])
+    burst, follow_on = evaluate_cloud_iam_signals(events, config)
+    assert [e["eventID"] for e in events] == [
+        "evt-cti-001", "evt-cti-002", "evt-cti-003", "evt-cti-005"
+    ]
+    assert burst["evidence_event_ids"] == [e["eventID"] for e in events[:3]]
+    assert burst["signal_time"] < follow_on["signal_time"]
+
+
 def test_raw_events_follow_cloudtrail_like_skeleton() -> None:
     _, _, raw_events, _, _ = _demo_inputs()
 

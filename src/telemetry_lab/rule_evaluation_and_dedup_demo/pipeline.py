@@ -301,8 +301,8 @@ def deduplicate_rule_hits(
 
         elapsed_seconds = int(
             (
-                parse_timestamp(str(rule_hit["alert_time"]))
-                - parse_timestamp(str(last_retained["alert_time"]))
+                parse_utc_timestamp(rule_hit["alert_time"])
+                - parse_utc_timestamp(last_retained["alert_time"])
             ).total_seconds()
         )
         if elapsed_seconds >= cooldown_seconds:
@@ -564,8 +564,8 @@ def build_retained_reason(
 
     elapsed_seconds = int(
         (
-            parse_timestamp(str(rule_hit["alert_time"]))
-            - parse_timestamp(str(previous_retained["alert_time"]))
+            parse_utc_timestamp(rule_hit["alert_time"])
+            - parse_utc_timestamp(previous_retained["alert_time"])
         ).total_seconds()
     )
     return (
@@ -597,9 +597,9 @@ def format_rule_scope(rule_name: str, cooldown_scope: Any) -> str:
     return f"{rule_name} / {scope or 'unscoped'}"
 
 
-def rule_hit_sort_key(rule_hit: Mapping[str, Any]) -> tuple[str, str, str, str]:
+def rule_hit_sort_key(rule_hit: Mapping[str, Any]) -> tuple[datetime, str, str, str]:
     return (
-        format_timestamp(rule_hit["alert_time"]),
+        parse_utc_timestamp(rule_hit["alert_time"]),
         str(rule_hit["rule_name"]),
         str(rule_hit.get("cooldown_scope") or ""),
         str(rule_hit["hit_id"]),

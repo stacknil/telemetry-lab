@@ -352,7 +352,7 @@ def normalize_cloudtrail_events(raw_events: Sequence[Mapping[str, Any]]) -> list
 
     return sorted(
         normalized,
-        key=lambda event: (format_timestamp(event["event_time"]), event["eventID"]),
+        key=lambda event: (event["event_time"], event["eventID"]),
     )
 
 
@@ -401,7 +401,7 @@ def evaluate_cloud_iam_signals(
 
     signals.sort(
         key=lambda signal: (
-            format_timestamp(signal["signal_time"]),
+            signal["signal_time"],
             str(signal["rule_id"]),
             str(signal["actor"]),
         )
@@ -427,7 +427,7 @@ def detect_failed_console_login_burst(
     for actor, actor_events in sorted(by_actor.items()):
         actor_events = sorted(
             actor_events,
-            key=lambda event: (format_timestamp(event["event_time"]), str(event["eventID"])),
+            key=lambda event: (event["event_time"], str(event["eventID"])),
         )
         for index, event in enumerate(actor_events):
             window_end = event["event_time"] + window
