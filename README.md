@@ -206,6 +206,14 @@ Input and output validation:
 - custom timestamp columns cannot reuse required event field names
 - plot input tables validate required columns, datetime values, numeric ranges, and window bounds
 
+Window event types match exactly. The feature table turns punctuation into
+underscores and lowercases count column names. If `batch.ok` is counted,
+use that same spelling in `rules.rare_event_repeat.event_types`. Configuring
+`batch-ok` alongside it would give both names the column `batch_ok_count`,
+so the run stops before writing artifacts. The aggregate columns
+`event_count`, `error_count` and `high_severity_count` are reserved. Only
+`login_fail` can supply `login_fail_count` to the login burst rule.
+
 Cooldown behavior:
 
 - repeated alerts are keyed by `(rule_name, scope)`

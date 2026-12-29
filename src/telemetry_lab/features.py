@@ -4,7 +4,7 @@ from collections.abc import Iterable
 
 import pandas as pd
 
-from .schema import event_count_column
+from .schema import COUNT_EVENT_TYPES_ATTR, resolve_event_count_columns
 from .windowing import WindowSlice
 
 
@@ -13,7 +13,7 @@ def compute_window_features(
     windows: Iterable[WindowSlice],
     count_event_types: list[str] | tuple[str, ...] | None = None,
 ) -> pd.DataFrame:
-    event_types = list(count_event_types or [])
+    count_columns = resolve_event_count_columns(count_event_types or ())
     rows: list[dict[str, object]] = []
 
     for window in windows:
@@ -39,11 +39,12 @@ def compute_window_features(
             "high_severity_count": high_severity_count,
         }
 
-        for event_type in event_types:
-            row[event_count_column(event_type)] = int(
-                (window_events["event_type"] == event_type).sum()
-            )
+        for event_type, column in count_columns.items():
+            row[column] = int((window_events["event_type"] == event_type).sum())
 
         rows.append(row)
 
-    return pd.DataFrame(rows)
+    features = pd.DataFrame(rows)
+    # Retain identities for direct Python callers without changing CSV columns.
+    features.attrs[COUNT_EVENT_TYPES_ATTR] = tuple(count_columns)
+    return features

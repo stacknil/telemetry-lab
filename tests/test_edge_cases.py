@@ -369,3 +369,33 @@ def test_threshold_equality_is_explicit_for_strict_vs_inclusive_rules() -> None:
             "source_spread_spike": 1,
         }
     )
+
+
+def test_window_counts_preserve_exact_event_type_and_aggregate_values() -> None:
+    events = normalize_events(
+        pd.DataFrame(
+            [
+                _event("2026-03-10T10:00:00Z", event_type=name, status="fail", severity="high")
+                for name in ("batch.ok", "batch.ok", "batch-ok", "login_fail")
+            ]
+        )
+    )
+    windows = build_windows(events, "timestamp", 60, 60)
+
+    with pytest.raises(ValueError, match="event_count"):
+        compute_window_features(events, windows, ["event"])
+    with pytest.raises(ValueError, match="batch_ok_count"):
+        compute_window_features(events, windows, ["batch.ok", "batch-ok"])
+
+    features = compute_window_features(events, windows, ["batch.ok", "login_fail"])
+    row = features.iloc[0]
+    assert row["event_count"] == row["error_count"] == row["high_severity_count"] == 4
+    assert row["error_rate"] == 1
+    assert row["batch_ok_count"] == 2
+    assert row["login_fail_count"] == 1
+    with pytest.raises(ValueError, match="error_count"):
+        apply_rules(features, {"rare_event_repeat": {"event_types": ["error"]}})
+    with pytest.raises(ValueError, match="batch_ok_count"):
+        apply_rules(features, {"rare_event_repeat": {"event_types": ["batch-ok"]}})
+    alerts = apply_rules(features, {"rare_event_repeat": {"event_types": ["batch.ok"]}})
+    assert "rare_event_repeat_batch.ok" in set(alerts["rule_name"])

@@ -179,3 +179,30 @@ def test_run_config_rejects_empty_rule_severity(tmp_path) -> None:
 
     with pytest.raises(ValueError, match="rules.persistent_high_error.severity"):
         run_command(Namespace(config=str(config_path)))
+
+
+@pytest.mark.parametrize(
+    ("counted", "rare", "column"),
+    [
+        (["event"], [], "event_count"),
+        (["error"], [], "error_count"),
+        (["high-severity"], [], "high_severity_count"),
+        (["login-fail"], [], "login_fail_count"),
+        (["batch.ok", "batch-ok"], [], "batch_ok_count"),
+        (["batch-ok", "batch.ok"], [], "batch_ok_count"),
+        (["batch.ok"], ["batch-ok"], "batch_ok_count"),
+        ([], ["error"], "error_count"),
+    ],
+)
+def test_run_rejects_ambiguous_count_columns_before_writing(
+    tmp_path, counted, rare, column
+) -> None:
+    config = _base_config(tmp_path)
+    config["features"]["count_event_types"] = counted
+    config["rules"]["rare_event_repeat"]["event_types"] = rare
+    config_path = _write_config(tmp_path, config)
+
+    with pytest.raises(ValueError, match=column):
+        run_command(Namespace(config=str(config_path)))
+
+    assert not Path(config["output_dir"]).exists()

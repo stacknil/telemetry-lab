@@ -6,7 +6,7 @@ from typing import Any
 
 import pandas as pd
 
-from .schema import event_count_column
+from .schema import COUNT_EVENT_TYPES_ATTR, event_count_column, resolve_event_count_columns
 
 ALERT_COLUMNS = (
     "alert_time",
@@ -350,8 +350,10 @@ def _rare_event_repeat_alerts(
     )
 
     alerts: list[dict[str, object]] = []
+    counted = features.attrs.get(COUNT_EVENT_TYPES_ATTR, ())
+    columns = resolve_event_count_columns([*counted, *event_types])
     for event_type in event_types:
-        column = event_count_column(event_type)
+        column = columns[event_type]
         if column not in features.columns:
             continue
 
